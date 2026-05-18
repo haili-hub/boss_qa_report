@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOSS QA Report Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f5f7; color: #172b4d; font-size: 14px; }
+
+    /* ── Top bar ── */
+    .topbar { background: #0052cc; color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+    .topbar-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .topbar-sub { font-size: 12px; opacity: .75; }
+
+    /* ── Main layout ── */
+    .page { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    h2 { font-size: 18px; color: #0052cc; margin: 32px 0 12px; border-bottom: 2px solid #0052cc; padding-bottom: 6px; }
+    .subtitle { color: #6b778c; font-size: 13px; margin-bottom: 24px; }
+
+    /* ── Input card ── */
+    .input-card { background: #fff; border: 1px solid #dfe1e6; border-radius: 4px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+    .input-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .input-group { flex: 1; min-width: 340px; }
+    .input-group label { display: block; font-weight: 600; font-size: 11px; color: #5e6c84; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .input-group input { width: 100%; border: 2px solid #dfe1e6; border-radius: 3px; padding: 9px 12px; font-size: 14px; color: #172b4d; outline: none; transition: border-color .15s; }
+    .input-group input:focus { border-color: #0052cc; }
+
+    /* ── Buttons ── */
+    .btn { padding: 9px 18px; border: none; border-radius: 3px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, opacity .15s; white-space: nowrap; }
+    .btn-primary { background: #0052cc; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0747a6; }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-secondary { background: #f4f5f7; color: #172b4d; border: 1px solid #dfe1e6; }
+    .btn-secondary:hover { background: #ebecf0; }
+    .btn-ghost { background: transparent; color: #0052cc; border: 1px solid #0052cc; }
+    .btn-ghost:hover { background: #e6f0ff; }
+
+    /* ── Status bar ── */
+    .status-bar { padding: 10px 16px; border-radius: 3px; margin-bottom: 16px; font-size: 13px; display: none; }
+    .status-bar.info    { background: #e6f0ff; border: 1px solid #b3d4ff; color: #0052cc; display: block; }
+    .status-bar.error   { background: #ffebe6; border: 1px solid #ffbdad; color: #bf2600; display: block; }
+    .status-bar.success { background: #e3fcef; border: 1px solid #79f2c0; color: #006644; display: block; }
+
+    /* ── Summary panel ── */
+    .panel { background: #fff; border: 1px solid #0052cc; border-radius: 4px; overflow: hidden; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .panel-header { background: #0052cc; color: #fff; padding: 10px 16px; font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .panel-header-btns { display: flex; gap: 8px; }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f4f5f7; color: #5e6c84; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; text-align: left; border-bottom: 2px solid #dfe1e6; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f9ff; }
+
+    /* ── Badges ── */
+    .badge { display: inline-block; border-radius: 3px; padding: 2px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge-green  { background: #e3fcef; color: #006644; }
+    .badge-yellow { background: #fff0e6; color: #974f0c; }
+    .badge-red    { background: #ffebe6; color: #bf2600; }
+    .badge-grey   { background: #f4f5f7; color: #6b778c; }
+    .badge-blue   { background: #e6f0ff; color: #0052cc; }
+
+    /* ── Legend ── */
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; font-size: 13px; align-items: center; }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+
+    /* ── Project cards ── */
+    .card { background: #fff; border: 1px solid #dfe1e6; border-radius: 4px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .card-title { background: #f4f5f7; padding: 10px 16px; font-weight: 600; font-size: 14px; border-bottom: 1px solid #dfe1e6; border-radius: 4px 4px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-title a { color: #0052cc; font-size: 12px; font-weight: 400; text-decoration: none; }
+    .card-meta table td:first-child { font-weight: 500; width: 210px; color: #5e6c84; }
+
+    /* ── Bug table ── */
+    .bug-section { border-top: 1px solid #f0f0f0; }
+    .bug-toggle-row { padding: 8px 16px; }
+    .toggle-bugs { font-size: 12px; color: #0052cc; cursor: pointer; background: none; border: none; text-decoration: underline; padding: 0; }
+    .bug-table { font-size: 13px; }
+    .bug-table th { font-size: 11px; }
+    .sev-S { color: #bf2600; font-weight: 700; }
+    .sev-A { color: #974f0c; font-weight: 700; }
+    .sev-B { color: #0052cc; font-weight: 600; }
+    .sev-C { color: #5e6c84; }
+    .bug-open   { }
+    .bug-closed td { color: #6b778c; text-decoration: line-through; }
+    .bug-key a { color: #0052cc; text-decoration: none; font-family: monospace; font-size: 12px; }
+
+    /* ── Header copy buttons ── */
+    .hdr-btn { font-size: 11px; padding: 3px 10px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; cursor: pointer; }
+    .hdr-btn:hover { background: rgba(255,255,255,.3); }
+
+    /* ── Spinner ── */
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ccc; border-top-color: #0052cc; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none; }
+    footer { margin-top: 40px; font-size: 12px; color: #6b778c; text-align: center; }
+
+    /* ── Clipboard buffer ── */
+    #clip-buf { position: absolute; left: -9999px; top: 0; }
+
+    /* ── Empty state ── */
+    .no-bugs { padding: 10px 16px; color: #6b778c; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">BOSS QA Report</div>
+  <div class="topbar-sub">Weekly program report generator</div>
+</div>
+
+<div class="page">
+
+  <p class="subtitle" style="margin-top:16px;">
+    Paste a Confluence weekly progress page URL to pull project statuses and BOSS_QA bugs from JIRA automatically.
+  </p>
+
+  <!-- Input -->
+  <div class="input-card">
+    <div class="input-row">
+      <div class="input-group">
+        <label for="conf-url">Confluence Progress Page URL</label>
+        <input type="url" id="conf-url"
+          placeholder="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/…/Progress_BOSS_0518_2026"
+          value="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/6630517697/Progress_BOSS_0518_2026">
+      </div>
+      <button class="btn btn-primary" id="gen-btn" onclick="generate()">Generate Report</button>
+      <button class="btn btn-secondary" onclick="copyHtml()">Copy HTML</button>
+    </div>
+  </div>
+
+  <div id="status-bar" class="status-bar"></div>
+
+  <!-- Report output -->
+  <div id="report" class="hidden">
+
+    <div class="legend">
+      <strong>Legend:</strong>
+      <span><span class="badge badge-green">ONTRACK</span></span>
+      <span><span class="badge badge-yellow">CAUTION</span></span>
+      <span><span class="badge badge-red">PROBLEM</span></span>
+      <span><span class="badge badge-grey">CLOSED</span></span>
+      <span><span class="badge badge-blue">appendix</span></span>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span id="report-title">QA Program Overview</span>
+        <div class="panel-header-btns">
+          <button class="hdr-btn" onclick="copyConfluence()">Copy Confluence Markup</button>
+        </div>
+      </div>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Open Bugs (S/A/B/C)</th>
+              <th>Total Bugs</th>
+              <th>EPIC(s)</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>Per-Project Bug Details</h2>
+    <div id="cards"></div>
+
+  </div>
+
+  <footer id="footer" class="hidden">
+    Generated <span id="gen-date"></span> &nbsp;|&nbsp; BOSS QA Program Report
+  </footer>
+
+</div>
+
+<textarea id="clip-buf"></textarea>
+
+<script>
+let _data = null;
+
+function setStatus(msg, type) {
+  const bar = document.getElementById('status-bar');
+  bar.textContent = msg;
+  bar.className = 'status-bar ' + type;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function badge(colour, label) {
+  const map = { Green:'badge-green', Yellow:'badge-yellow', Red:'badge-red', Grey:'badge-grey', Blue:'badge-blue' };
+  return `<span class="badge ${map[colour]||'badge-grey'}">${esc(label)}</span>`;
+}
+
+function bugCountStr(c) {
+  return `S:${c.S}&nbsp;A:${c.A}&nbsp;B:${c.B}&nbsp;C:${c.C}`;
+}
+
+function sevClass(s) { return {S:'sev-S',A:'sev-A',B:'sev-B',C:'sev-C'}[s]||'sev-C'; }
+
+async function generate() {
+  const url = document.getElementById('conf-url').value.trim();
+  if (!url) { setStatus('Please enter a Confluence page URL.', 'error'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating…';
+  setStatus('Fetching Confluence page and querying JIRA — may take 10–30 s…', 'info');
+
+  try {
+    const resp = await fetch(`/api/qa-report/generate?url=${encodeURIComponent(url)}`, { method: 'POST' });
+    if (!resp.ok) {
+      const e = await resp.json().catch(() => ({}));
+      throw new Error(e.detail || `HTTP ${resp.status}`);
+    }
+    _data = await resp.json();
+    render(_data);
+    setStatus(`Report ready — ${_data.projects.length} projects loaded from "${_data.page_title}".`, 'success');
+  } catch (err) {
+    setStatus('Error: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Report';
+  }
+}
+
+function render(data) {
+  document.getElementById('report-title').textContent =
+    `QA Program Overview — ${data.page_title}`;
+
+  // Summary table
+  const tbody = document.getElementById('summary-tbody');
+  tbody.innerHTML = '';
+  for (const p of data.projects) {
+    const epics = p.epic_keys.length
+      ? p.epic_keys.map(k => `<a href="https://jira.rakuten-it.com/jira/browse/${esc(k)}" target="_blank">${esc(k)}</a>`).join(' ')
+      : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${esc(p.name)}</td>
+      <td>${badge(p.status_colour, p.status_label)}</td>
+      <td>${bugCountStr(p.open_bug_counts)}</td>
+      <td>${p.total_bugs}</td>
+      <td>${epics}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  // Per-project cards
+  const cards = document.getElementById('cards');
+  cards.innerHTML = '';
+  for (const p of data.projects) {
+    const id = 'bugs-' + Math.random().toString(36).slice(2);
+    const epicLinks = p.epic_keys.length
+      ? p.epic_keys.map(k => `<a href="https://jira.rakuten-it.com/jira/browse/${esc(k)}" target="_blank">${esc(k)}</a>`).join(', ')
+      : '—';
+
+    const bugRows = p.bugs.map(b => `
+      <tr class="${b.is_open ? 'bug-open' : 'bug-closed'}">
+        <td class="bug-key"><a href="${esc(b.url)}" target="_blank">${esc(b.key)}</a></td>
+        <td><span class="${sevClass(b.severity)}">${esc(b.severity)}</span> <span style="color:#6b778c">(${esc(b.priority)})</span></td>
+        <td>${esc(b.status)}</td>
+        <td>${esc(b.summary)}</td>
+      </tr>`).join('');
+
+    const bugSection = p.bugs.length
+      ? `<div class="bug-section">
+           <div class="bug-toggle-row">
+             <button class="toggle-bugs" onclick="toggleBugs('${id}')">
+               Show / hide ${p.bugs.length} bug(s) &nbsp;(${p.open_bugs} open)
+             </button>
+           </div>
+           <div id="${id}" class="hidden">
+             <table class="bug-table">
+               <thead><tr><th>Key</th><th>Sev</th><th>Status</th><th>Summary</th></tr></thead>
+               <tbody>${bugRows}</tbody>
+             </table>
+           </div>
+         </div>`
+      : '<div class="no-bugs">No BOSS_QA bugs linked to this EPIC.</div>';
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">
+        <span>${esc(p.name)}</span>
+        ${p.jira_url ? `<a href="${esc(p.jira_url)}" target="_blank">Open in JIRA ↗</a>` : ''}
+      </div>
+      <div class="card-meta">
+        <table>
+          <tr><td>Status</td><td>${badge(p.status_colour, p.status_label)}</td></tr>
+          <tr><td>EPIC(s)</td><td>${epicLinks}</td></tr>
+          <tr><td>Open Bugs (S/A/B/C)</td><td>${bugCountStr(p.open_bug_counts)}</td></tr>
+          <tr><td>Total bugs (incl. closed)</td><td>${p.total_bugs}</td></tr>
+          ${p.qa_text ? `<tr><td>QA Notes</td><td>${esc(p.qa_text)}</td></tr>` : ''}
+        </table>
+      </div>
+      ${bugSection}`;
+    cards.appendChild(card);
+  }
+
+  document.getElementById('report').classList.remove('hidden');
+  document.getElementById('footer').classList.remove('hidden');
+  document.getElementById('gen-date').textContent = new Date().toISOString().slice(0, 10);
+}
+
+function toggleBugs(id) {
+  document.getElementById(id)?.classList.toggle('hidden');
+}
+
+function copyHtml() {
+  if (!_data) { setStatus('Generate the report first.', 'error'); return; }
+  clip(document.getElementById('report').innerHTML);
+  setStatus('Report HTML copied to clipboard.', 'success');
+}
+
+function copyConfluence() {
+  if (!_data) return;
+  const colMap = { Green:'green', Yellow:'orange', Red:'red', Grey:'grey', Blue:'blue' };
+  const lines = [
+    `{panel:title=QA Program Overview — ${_data.page_title}|borderColor=#0052CC|titleBGColor=#0052CC|titleColor=#FFFFFF}`,
+    '|| Project || Status || Open Bugs (S/A/B/C) || Total Bugs || EPIC(s) ||',
+  ];
+  for (const p of _data.projects) {
+    const c = p.open_bug_counts;
+    const col = colMap[p.status_colour] || 'grey';
+    const epics = p.epic_keys.length
+      ? p.epic_keys.map(k => `[${k}|https://jira.rakuten-it.com/jira/browse/${k}]`).join(', ')
+      : '—';
+    lines.push(`| ${p.name} | {color:${col}}${p.status_label}{color} | S:${c.S} A:${c.A} B:${c.B} C:${c.C} | ${p.total_bugs} | ${epics} |`);
+  }
+  lines.push('{panel}');
+  clip(lines.join('\n'));
+  setStatus('Confluence wiki markup copied to clipboard.', 'success');
+}
+
+function clip(text) {
+  const buf = document.getElementById('clip-buf');
+  buf.value = text;
+  buf.select();
+  document.execCommand('copy');
+}
+</script>
+
+</body>
+</html>
