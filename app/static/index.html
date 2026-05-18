@@ -10,38 +10,64 @@
 
     /* ── Top bar ── */
     .topbar { background: #0052cc; color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-    .topbar-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .topbar-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; flex: 1; }
     .topbar-sub { font-size: 12px; opacity: .75; }
+    .topbar-nav-btn { font-size: 12px; padding: 5px 12px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 3px; cursor: pointer; }
+    .topbar-nav-btn:hover, .topbar-nav-btn.active { background: rgba(255,255,255,.3); }
 
-    /* ── Main layout ── */
-    .page { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+    /* ── Shell ── */
+    .shell { display: flex; min-height: calc(100vh - 52px); }
+
+    /* ── Sidebar (saved reports) ── */
+    .sidebar { width: 280px; min-width: 280px; background: #fff; border-right: 1px solid #dfe1e6; display: flex; flex-direction: column; }
+    .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #dfe1e6; }
+    .sidebar-header h3 { font-size: 13px; font-weight: 700; color: #5e6c84; text-transform: uppercase; letter-spacing: .05em; }
+    .sidebar-header p { font-size: 11px; color: #8993a4; margin-top: 2px; }
+    .saved-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+    .saved-item { padding: 10px 16px; border-bottom: 1px solid #f4f5f7; cursor: pointer; transition: background .1s; position: relative; }
+    .saved-item:hover { background: #f8f9ff; }
+    .saved-item.active { background: #e6f0ff; border-left: 3px solid #0052cc; padding-left: 13px; }
+    .saved-item-title { font-size: 13px; font-weight: 600; color: #172b4d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 20px; }
+    .saved-item-meta { font-size: 11px; color: #6b778c; margin-top: 2px; }
+    .saved-item-del { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #8993a4; font-size: 14px; cursor: pointer; padding: 2px 4px; line-height: 1; border-radius: 3px; }
+    .saved-item-del:hover { color: #bf2600; background: #ffebe6; }
+    .saved-empty { padding: 24px 16px; text-align: center; color: #8993a4; font-size: 12px; }
+
+    /* ── Main content ── */
+    .main { flex: 1; overflow-y: auto; }
+    .page { max-width: 1000px; margin: 0 auto; padding: 28px 24px 60px; }
 
     h2 { font-size: 18px; color: #0052cc; margin: 32px 0 12px; border-bottom: 2px solid #0052cc; padding-bottom: 6px; }
     .subtitle { color: #6b778c; font-size: 13px; margin-bottom: 24px; }
 
     /* ── Input card ── */
     .input-card { background: #fff; border: 1px solid #dfe1e6; border-radius: 4px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
-    .input-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-    .input-group { flex: 1; min-width: 340px; }
+    .input-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .input-group { flex: 1; min-width: 300px; }
     .input-group label { display: block; font-weight: 600; font-size: 11px; color: #5e6c84; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
     .input-group input { width: 100%; border: 2px solid #dfe1e6; border-radius: 3px; padding: 9px 12px; font-size: 14px; color: #172b4d; outline: none; transition: border-color .15s; }
     .input-group input:focus { border-color: #0052cc; }
 
     /* ── Buttons ── */
-    .btn { padding: 9px 18px; border: none; border-radius: 3px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, opacity .15s; white-space: nowrap; }
+    .btn { padding: 9px 16px; border: none; border-radius: 3px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, opacity .15s; white-space: nowrap; }
     .btn-primary { background: #0052cc; color: #fff; }
     .btn-primary:hover:not(:disabled) { background: #0747a6; }
     .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
     .btn-secondary { background: #f4f5f7; color: #172b4d; border: 1px solid #dfe1e6; }
     .btn-secondary:hover { background: #ebecf0; }
-    .btn-ghost { background: transparent; color: #0052cc; border: 1px solid #0052cc; }
-    .btn-ghost:hover { background: #e6f0ff; }
+    .btn-success { background: #006644; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #005235; }
+    .btn-success:disabled { opacity: .5; cursor: not-allowed; }
 
     /* ── Status bar ── */
     .status-bar { padding: 10px 16px; border-radius: 3px; margin-bottom: 16px; font-size: 13px; display: none; }
     .status-bar.info    { background: #e6f0ff; border: 1px solid #b3d4ff; color: #0052cc; display: block; }
     .status-bar.error   { background: #ffebe6; border: 1px solid #ffbdad; color: #bf2600; display: block; }
     .status-bar.success { background: #e3fcef; border: 1px solid #79f2c0; color: #006644; display: block; }
+
+    /* ── Action row (shown after generate) ── */
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+    .action-row .save-note { font-size: 12px; color: #6b778c; margin-left: 4px; }
 
     /* ── Summary panel ── */
     .panel { background: #fff; border: 1px solid #0052cc; border-radius: 4px; overflow: hidden; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
@@ -83,7 +109,6 @@
     .sev-A { color: #974f0c; font-weight: 700; }
     .sev-B { color: #0052cc; font-weight: 600; }
     .sev-C { color: #5e6c84; }
-    .bug-open   { }
     .bug-closed td { color: #6b778c; text-decoration: line-through; }
     .bug-key a { color: #0052cc; text-decoration: none; font-family: monospace; font-size: 12px; }
 
@@ -91,17 +116,17 @@
     .hdr-btn { font-size: 11px; padding: 3px 10px; background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; cursor: pointer; }
     .hdr-btn:hover { background: rgba(255,255,255,.3); }
 
+    /* ── Viewing-saved banner ── */
+    .viewing-banner { background: #e6f0ff; border: 1px solid #b3d4ff; border-radius: 3px; padding: 8px 14px; font-size: 13px; color: #0052cc; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .viewing-banner button { font-size: 12px; padding: 3px 10px; background: #0052cc; color: #fff; border: none; border-radius: 3px; cursor: pointer; }
+
     /* ── Spinner ── */
     .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ccc; border-top-color: #0052cc; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .hidden { display: none; }
     footer { margin-top: 40px; font-size: 12px; color: #6b778c; text-align: center; }
-
-    /* ── Clipboard buffer ── */
     #clip-buf { position: absolute; left: -9999px; top: 0; }
-
-    /* ── Empty state ── */
     .no-bugs { padding: 10px 16px; color: #6b778c; font-size: 13px; }
   </style>
 </head>
@@ -112,78 +137,111 @@
   <div class="topbar-sub">Weekly program report generator</div>
 </div>
 
-<div class="page">
+<div class="shell">
 
-  <p class="subtitle" style="margin-top:16px;">
-    Paste a Confluence weekly progress page URL to pull project statuses and BOSS_QA bugs from JIRA automatically.
-  </p>
+  <!-- ── Saved reports sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Saved Reports</h3>
+      <p>Click any report to view it</p>
+    </div>
+    <div class="saved-list" id="saved-list">
+      <div class="saved-empty">No saved reports yet.</div>
+    </div>
+  </aside>
 
-  <!-- Input -->
-  <div class="input-card">
-    <div class="input-row">
-      <div class="input-group">
-        <label for="conf-url">Confluence Progress Page URL</label>
-        <input type="url" id="conf-url"
-          placeholder="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/…/Progress_BOSS_0518_2026"
-          value="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/6630517697/Progress_BOSS_0518_2026">
+  <!-- ── Main content ── -->
+  <div class="main">
+  <div class="page">
+
+    <p class="subtitle" style="margin-top:16px;">
+      Paste a Confluence weekly progress page URL to pull project statuses and BOSS_QA bugs from JIRA automatically.
+    </p>
+
+    <!-- Input -->
+    <div class="input-card">
+      <div class="input-row">
+        <div class="input-group">
+          <label for="conf-url">Confluence Progress Page URL</label>
+          <input type="url" id="conf-url"
+            placeholder="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/…/Progress_BOSS_0518_2026"
+            value="https://confluence.rakuten-it.com/confluence/spaces/ECBS/pages/6630517697/Progress_BOSS_0518_2026">
+        </div>
+        <button class="btn btn-primary" id="gen-btn" onclick="generate()">Generate Report</button>
       </div>
-      <button class="btn btn-primary" id="gen-btn" onclick="generate()">Generate Report</button>
+    </div>
+
+    <div id="status-bar" class="status-bar"></div>
+
+    <!-- Action row — appears after generation -->
+    <div id="action-row" class="action-row hidden">
+      <button class="btn btn-success" id="save-btn" onclick="saveReport()">Save Report</button>
       <button class="btn btn-secondary" onclick="copyHtml()">Copy HTML</button>
-    </div>
-  </div>
-
-  <div id="status-bar" class="status-bar"></div>
-
-  <!-- Report output -->
-  <div id="report" class="hidden">
-
-    <div class="legend">
-      <strong>Legend:</strong>
-      <span><span class="badge badge-green">ONTRACK</span></span>
-      <span><span class="badge badge-yellow">CAUTION</span></span>
-      <span><span class="badge badge-red">PROBLEM</span></span>
-      <span><span class="badge badge-grey">CLOSED</span></span>
-      <span><span class="badge badge-blue">appendix</span></span>
+      <button class="btn btn-secondary" onclick="copyConfluence()">Copy Confluence Markup</button>
     </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        <span id="report-title">QA Program Overview</span>
-        <div class="panel-header-btns">
-          <button class="hdr-btn" onclick="copyConfluence()">Copy Confluence Markup</button>
+    <!-- Viewing-saved banner — shown when loading a saved report -->
+    <div id="viewing-banner" class="viewing-banner hidden">
+      <span id="viewing-label"></span>
+      <button onclick="clearViewing()">Back to generator</button>
+    </div>
+
+    <!-- Report output -->
+    <div id="report" class="hidden">
+
+      <div class="legend">
+        <strong>Legend:</strong>
+        <span><span class="badge badge-green">ONTRACK</span></span>
+        <span><span class="badge badge-yellow">CAUTION</span></span>
+        <span><span class="badge badge-red">PROBLEM</span></span>
+        <span><span class="badge badge-grey">CLOSED</span></span>
+        <span><span class="badge badge-blue">appendix</span></span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span id="report-title">QA Program Overview</span>
+          <div class="panel-header-btns">
+            <button class="hdr-btn" onclick="copyConfluence()">Copy Confluence Markup</button>
+          </div>
+        </div>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Open Bugs (S/A/B/C)</th>
+                <th>Total Bugs</th>
+                <th>EPIC(s)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
         </div>
       </div>
-      <div>
-        <table>
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Status</th>
-              <th>Open Bugs (S/A/B/C)</th>
-              <th>Total Bugs</th>
-              <th>EPIC(s)</th>
-            </tr>
-          </thead>
-          <tbody id="summary-tbody"></tbody>
-        </table>
-      </div>
+
+      <h2>Per-Project Bug Details</h2>
+      <div id="cards"></div>
+
     </div>
 
-    <h2>Per-Project Bug Details</h2>
-    <div id="cards"></div>
+    <footer id="footer" class="hidden">
+      Generated <span id="gen-date"></span> &nbsp;|&nbsp; BOSS QA Program Report
+    </footer>
 
   </div>
+  </div><!-- /.main -->
 
-  <footer id="footer" class="hidden">
-    Generated <span id="gen-date"></span> &nbsp;|&nbsp; BOSS QA Program Report
-  </footer>
-
-</div>
+</div><!-- /.shell -->
 
 <textarea id="clip-buf"></textarea>
 
 <script>
-let _data = null;
+let _data = null;          // current live/loaded report data
+let _viewingId = null;     // ID of the saved report being viewed (null = live)
+
+// ── Utility ──────────────────────────────────────────────────────────────────
 
 function setStatus(msg, type) {
   const bar = document.getElementById('status-bar');
@@ -206,6 +264,20 @@ function bugCountStr(c) {
 
 function sevClass(s) { return {S:'sev-S',A:'sev-A',B:'sev-B',C:'sev-C'}[s]||'sev-C'; }
 
+function clip(text) {
+  const buf = document.getElementById('clip-buf');
+  buf.value = text;
+  buf.select();
+  document.execCommand('copy');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  return iso.slice(0, 10) + ' ' + iso.slice(11, 16) + ' UTC';
+}
+
+// ── Generate ─────────────────────────────────────────────────────────────────
+
 async function generate() {
   const url = document.getElementById('conf-url').value.trim();
   if (!url) { setStatus('Please enter a Confluence page URL.', 'error'); return; }
@@ -214,6 +286,7 @@ async function generate() {
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Generating…';
   setStatus('Fetching Confluence page and querying JIRA — may take 10–30 s…', 'info');
+  clearViewing();
 
   try {
     const resp = await fetch(`/api/qa-report/generate?url=${encodeURIComponent(url)}`, { method: 'POST' });
@@ -222,8 +295,13 @@ async function generate() {
       throw new Error(e.detail || `HTTP ${resp.status}`);
     }
     _data = await resp.json();
+    _viewingId = null;
     render(_data);
-    setStatus(`Report ready — ${_data.projects.length} projects loaded from "${_data.page_title}".`, 'success');
+    // Show action row with Save button
+    document.getElementById('action-row').classList.remove('hidden');
+    document.getElementById('save-btn').disabled = false;
+    document.getElementById('save-btn').textContent = 'Save Report';
+    setStatus(`Report ready — ${_data.projects.length} projects from "${_data.page_title}".`, 'success');
   } catch (err) {
     setStatus('Error: ' + err.message, 'error');
   } finally {
@@ -231,6 +309,99 @@ async function generate() {
     btn.textContent = 'Generate Report';
   }
 }
+
+// ── Save ─────────────────────────────────────────────────────────────────────
+
+async function saveReport() {
+  if (!_data || _viewingId) return;
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const resp = await fetch('/api/qa-report/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(_data),
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const result = await resp.json();
+    btn.textContent = 'Saved ✓';
+    setStatus(`Report saved — ID: ${result.id}  (${fmtDate(result.saved_at)})`, 'success');
+    await loadSavedList();
+  } catch (err) {
+    setStatus('Save failed: ' + err.message, 'error');
+    btn.disabled = false;
+    btn.textContent = 'Save Report';
+  }
+}
+
+// ── Saved reports list ────────────────────────────────────────────────────────
+
+async function loadSavedList() {
+  try {
+    const resp = await fetch('/api/qa-report/saved');
+    const items = await resp.json();
+    renderSavedList(items);
+  } catch (_) {
+    // sidebar failure is non-critical
+  }
+}
+
+function renderSavedList(items) {
+  const list = document.getElementById('saved-list');
+  if (!items.length) {
+    list.innerHTML = '<div class="saved-empty">No saved reports yet.</div>';
+    return;
+  }
+  list.innerHTML = items.map(item => `
+    <div class="saved-item ${_viewingId === item.id ? 'active' : ''}" onclick="loadSaved('${esc(item.id)}')">
+      <div class="saved-item-title">${esc(item.page_title || item.id)}</div>
+      <div class="saved-item-meta">${fmtDate(item.saved_at)}</div>
+      <button class="saved-item-del" title="Delete" onclick="deleteSaved(event,'${esc(item.id)}')">✕</button>
+    </div>`).join('');
+}
+
+async function loadSaved(id) {
+  try {
+    const resp = await fetch(`/api/qa-report/saved/${id}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    _data = await resp.json();
+    _viewingId = id;
+    render(_data);
+    // Show viewing banner, hide action row
+    document.getElementById('action-row').classList.add('hidden');
+    document.getElementById('viewing-banner').classList.remove('hidden');
+    document.getElementById('viewing-label').textContent =
+      `Viewing saved report: ${_data.page_title || id}`;
+    setStatus('', '');
+    await loadSavedList(); // refresh to update active highlight
+  } catch (err) {
+    setStatus('Could not load report: ' + err.message, 'error');
+  }
+}
+
+async function deleteSaved(event, id) {
+  event.stopPropagation();
+  if (!confirm('Delete this saved report?')) return;
+  try {
+    await fetch(`/api/qa-report/saved/${id}`, { method: 'DELETE' });
+    if (_viewingId === id) clearViewing();
+    await loadSavedList();
+  } catch (err) {
+    setStatus('Delete failed: ' + err.message, 'error');
+  }
+}
+
+function clearViewing() {
+  _viewingId = null;
+  document.getElementById('viewing-banner').classList.add('hidden');
+  document.getElementById('report').classList.add('hidden');
+  document.getElementById('footer').classList.add('hidden');
+  document.getElementById('action-row').classList.add('hidden');
+  loadSavedList();
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
 
 function render(data) {
   document.getElementById('report-title').textContent =
@@ -263,7 +434,7 @@ function render(data) {
       : '—';
 
     const bugRows = p.bugs.map(b => `
-      <tr class="${b.is_open ? 'bug-open' : 'bug-closed'}">
+      <tr class="${b.is_open ? '' : 'bug-closed'}">
         <td class="bug-key"><a href="${esc(b.url)}" target="_blank">${esc(b.key)}</a></td>
         <td><span class="${sevClass(b.severity)}">${esc(b.severity)}</span> <span style="color:#6b778c">(${esc(b.priority)})</span></td>
         <td>${esc(b.status)}</td>
@@ -315,6 +486,8 @@ function toggleBugs(id) {
   document.getElementById(id)?.classList.toggle('hidden');
 }
 
+// ── Export ────────────────────────────────────────────────────────────────────
+
 function copyHtml() {
   if (!_data) { setStatus('Generate the report first.', 'error'); return; }
   clip(document.getElementById('report').innerHTML);
@@ -341,12 +514,8 @@ function copyConfluence() {
   setStatus('Confluence wiki markup copied to clipboard.', 'success');
 }
 
-function clip(text) {
-  const buf = document.getElementById('clip-buf');
-  buf.value = text;
-  buf.select();
-  document.execCommand('copy');
-}
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadSavedList();
 </script>
 
 </body>

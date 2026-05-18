@@ -8,14 +8,21 @@ Endpoints:
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
+
+SAVED_DIR = Path(__file__).parent / "saved_reports"
+SAVED_DIR.mkdir(exist_ok=True)
 
 logger = logging.getLogger(__name__)
 
@@ -259,5 +266,59 @@ def register(app: Any, config: Any) -> None:
             "source_url": url,
             "projects": rows,
         })
+
+    @router.post("/save")
+    async def save_report(payload: dict) -> JSONResponse:
+        """Persist a generated report payload to disk with a unique ID."""
+        report_id = str(uuid.uuid4())[:8]
+        saved_at = datetime.now(timezone.utc).isoformat()
+        record = {
+            "id": report_id,
+            "saved_at": saved_at,
+            "page_title": payload.get("page_title", ""),
+            "source_url": payload.get("source_url", ""),
+            "data": payload,
+        }
+        path = SAVED_DIR / f"{saved_at[:10]}_{report_id}.json"
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2))
+        logger.info("Saved report %s → %s", report_id, path.name)
+        return JSONResponse({"id": report_id, "saved_at": saved_at, "file": path.name})
+
+    @router.get("/saved")
+    async def list_saved() -> JSONResponse:
+        """Return metadata for all saved reports, newest first."""
+        files = sorted(SAVED_DIR.glob("*.json"), reverse=True)
+        items = []
+        for f in files:
+            try:
+                rec = json.loads(f.read_text())
+                items.append({
+                    "id": rec["id"],
+                    "saved_at": rec["saved_at"],
+                    "page_title": rec["page_title"],
+                    "source_url": rec["source_url"],
+                    "file": f.name,
+                })
+            except Exception:
+                pass
+        return JSONResponse(items)
+
+    @router.get("/saved/{report_id}")
+    async def load_saved(report_id: str) -> JSONResponse:
+        """Load a saved report by its 8-char ID."""
+        matches = list(SAVED_DIR.glob(f"*_{report_id}.json"))
+        if not matches:
+            raise HTTPException(status_code=404, detail=f"Report {report_id} not found")
+        rec = json.loads(matches[0].read_text())
+        return JSONResponse(rec["data"])
+
+    @router.delete("/saved/{report_id}")
+    async def delete_saved(report_id: str) -> JSONResponse:
+        """Delete a saved report by its 8-char ID."""
+        matches = list(SAVED_DIR.glob(f"*_{report_id}.json"))
+        if not matches:
+            raise HTTPException(status_code=404, detail=f"Report {report_id} not found")
+        matches[0].unlink()
+        return JSONResponse({"deleted": report_id})
 
     app.include_router(router)
